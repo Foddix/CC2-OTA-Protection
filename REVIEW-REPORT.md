@@ -127,3 +127,11 @@ documentation correction only; no new binary comparison, hardware validation,
 license grant or release is claimed. The exact .07/.13 component relationship,
 maintenance compatibility and security-update path remain open. No vendor
 material was added. Existing release and main remain unchanged in this review.
+
+## Filesystem hardening follow-up (candidate)
+
+Implemented descriptor-relative publication and simulation reads, identity
+checks and open-file validation. Four synthetic regressions cover directory
+replacement during staging and activation, copy permissions, and a real
+subprocess exit immediately before rename. CI must qualify this revision.
+This does not validate real power loss or hardware maintenance compatibility.

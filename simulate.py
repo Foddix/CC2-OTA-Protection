@@ -4,45 +4,40 @@ from contextlib import contextmanager
 import fcntl
 import os
 from pathlib import Path
-import stat
 
 import patch_manifest as pm
 
 
 @contextmanager
 def locked(directory):
-    pm.private_dir(directory)
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
+    with pm.open_private_directory(directory) as fd:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
-    finally:
-        os.close(fd)
+        pm.check_directory(directory, fd)
+        yield fd
 
 
 def initialize(directory, source):
-    pm.private_dir(directory.parent)
     original = pm.read_regular(source)
     if len(original) != pm.SIZE or pm.digest(original) != pm.INPUT:
         raise ValueError('Unsupported baseline')
-    directory.mkdir(mode=0o700)
-    with locked(directory):
-        pm.write_new(directory / 'baseline.copy', original)
-        pm.write_new(directory / 'active.copy', original)
-    pm.sync_dir(directory.parent)
+    with pm.open_private_directory(directory.parent) as parent_fd:
+        os.mkdir(directory.name, mode=0o700, dir_fd=parent_fd)
+        pm.check_directory(directory.parent, parent_fd)
+        with locked(directory) as fd:
+            created = os.stat(directory.name, dir_fd=parent_fd, follow_symlinks=False)
+            opened = os.fstat(fd)
+            if (created.st_dev, created.st_ino) != (opened.st_dev, opened.st_ino):
+                raise ValueError('Simulation directory changed')
+            pm.publish(directory / 'baseline.copy', original, directory_fd=fd)
+            pm.publish(directory / 'active.copy', original, directory_fd=fd)
+        pm.sync_dir(parent_fd)
 
 
-def read_copy(path):
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-            or info.st_uid != os.getuid() or info.st_mode & 0o177):
-        raise ValueError('Unexpected permissions or link')
-    return pm.read_regular(path)
-
-
-def inspect_state(directory):
-    baseline = read_copy(directory / 'baseline.copy')
-    current = read_copy(directory / 'active.copy')
+def inspect_state(directory, directory_fd):
+    pm.check_directory(directory, directory_fd)
+    baseline = pm.read_regular('baseline.copy', dir_fd=directory_fd, private_copy=True)
+    current = pm.read_regular('active.copy', dir_fd=directory_fd, private_copy=True)
+    pm.check_directory(directory, directory_fd)
     if len(baseline) != pm.SIZE or pm.digest(baseline) != pm.INPUT:
         raise ValueError('Backup verification failed')
     if current == baseline:
@@ -53,8 +48,8 @@ def inspect_state(directory):
 
 
 def simulate(directory, action, *, manifest=None, opt_in=False):
-    with locked(directory):
-        baseline, state = inspect_state(directory)
+    with locked(directory) as fd:
+        baseline, state = inspect_state(directory, fd)
         if action == 'status':
             return state
         if action == 'activate':
@@ -70,8 +65,8 @@ def simulate(directory, action, *, manifest=None, opt_in=False):
             expected = 'baseline'
         else:
             raise ValueError('Unknown action')
-        pm.publish(directory / 'active.copy', data, replace_active=True)
-        if inspect_state(directory)[1] != expected:
+        pm.publish(directory / 'active.copy', data, replace_active=True, directory_fd=fd)
+        if inspect_state(directory, fd)[1] != expected:
             raise ValueError('State verification failed')
         return expected
 

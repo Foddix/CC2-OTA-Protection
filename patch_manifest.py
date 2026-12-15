@@ -7,7 +7,8 @@ import os
 from pathlib import Path
 import re
 import stat
-import tempfile
+import secrets
+from contextlib import contextmanager
 
 LIMIT = 4096
 KEYS = {'version', 'size', 'input_sha256', 'output_sha256', 'changed_bytes', 'edits'}
@@ -116,31 +117,63 @@ def apply(original, manifest, reverse=False):
     return result
 
 
-def private_dir(path):
-    """Require a private local working directory outside conventional Git trees."""
-    info = path.lstat()
+def _check_private(info):
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError('Use an owner-only directory')
+
+
+def private_dir(path):
+    """Require a private local working directory outside conventional Git trees."""
+    _check_private(path.lstat())
     root = path.resolve(strict=True)
-    if any((p / '.git').exists() or p.name == '.git' for p in (root, *root.parents)):
+    if any((p / '.git').exists() or (p / '.git').is_symlink() or p.name == '.git'
+           for p in (root, *root.parents)):
         raise ValueError('Use a directory outside Git')
 
 
-def read_regular(path, limit=SIZE):
-    if not stat.S_ISREG(path.lstat().st_mode):
-        raise ValueError('Expected a regular file')
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+def check_directory(path, fd):
+    """Check that the requested name still refers to the verified directory."""
+    private_dir(path)
+    named, opened = path.lstat(), os.fstat(fd)
+    _check_private(opened)
+    if (named.st_dev, named.st_ino) != (opened.st_dev, opened.st_ino):
+        raise ValueError('Output directory changed')
+
+
+@contextmanager
+def open_private_directory(path):
+    path = Path(path)
+    private_dir(path)
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        check_directory(path, fd)
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def read_regular(path, limit=SIZE, *, dir_fd=None, private_copy=False):
+    """Validate the open file itself, not just its pathname."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
             raise ValueError('Invalid type or excessive size')
+        if private_copy and (info.st_nlink != 1 or info.st_uid != os.getuid()
+                             or info.st_mode & 0o177):
+            raise ValueError('Unexpected permissions or link')
         data = stream.read(limit + 1)
-        if len(data) != info.st_size:
-            raise ValueError('Input size changed')
+        after = os.fstat(fd)
+        if len(data) != info.st_size or (info.st_size, info.st_mtime_ns, info.st_ctime_ns) != (
+                after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+            raise ValueError('Input changed during read')
         return data
 
 
 def sync_dir(directory):
+    if isinstance(directory, int):
+        os.fsync(directory)
+        return
     fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         os.fsync(fd)
@@ -148,27 +181,44 @@ def sync_dir(directory):
         os.close(fd)
 
 
-def publish(path, data, *, replace_active=False):
-    """Stage a complete file before exposing it under its final name."""
-    private_dir(path.parent)
-    fd, stage = tempfile.mkstemp(dir=path.parent, prefix='.cc2-')
+def _publish_at(path, data, directory_fd, *, replace_active=False):
+    check_directory(path.parent, directory_fd)
+    if replace_active and path.name != 'active.copy':
+        raise ValueError('Only the simulation can be replaced')
+    # All stage and destination operations use the same directory descriptor.
+    stage = '.cc2-' + secrets.token_hex(16)
+    fd = os.open(stage, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                 0o600, dir_fd=directory_fd)
     try:
         with os.fdopen(fd, 'wb') as stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        if read_regular(Path(stage), len(data)) != data:
+        if read_regular(stage, len(data), dir_fd=directory_fd, private_copy=True) != data:
             raise ValueError('Staged file verification failed')
+        check_directory(path.parent, directory_fd)
         if replace_active:
-            if path.name != 'active.copy':
-                raise ValueError('Only the simulation can be replaced')
-            os.replace(stage, path)
+            os.replace(stage, path.name, src_dir_fd=directory_fd, dst_dir_fd=directory_fd)
         else:
-            # link(2) fails if the destination (including a symlink) exists.
-            os.link(stage, path)
+            os.link(stage, path.name, src_dir_fd=directory_fd, dst_dir_fd=directory_fd,
+                    follow_symlinks=False)
     finally:
-        Path(stage).unlink(missing_ok=True)
-    sync_dir(path.parent)
+        try:
+            os.unlink(stage, dir_fd=directory_fd)
+        except FileNotFoundError:
+            pass
+    sync_dir(directory_fd)
+    check_directory(path.parent, directory_fd)
+
+
+def publish(path, data, *, replace_active=False, directory_fd=None):
+    """Stage a complete file before exposing it under its final name."""
+    path = Path(path)
+    if directory_fd is not None:
+        _publish_at(path, data, directory_fd, replace_active=replace_active)
+    else:
+        with open_private_directory(path.parent) as fd:
+            _publish_at(path, data, fd, replace_active=replace_active)
 
 
 def write_new(path, data):

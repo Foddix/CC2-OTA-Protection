@@ -100,3 +100,15 @@ compatibility. Existing fingerprint and signature checks must be preserved.
 COSMOS, Matrix, cloud operation, manual updates and security update delivery
 remain unqualified. A supported configurable update policy is preferable to a
 modified vendor binary. No device installation is authorized by this review.
+
+## Directory anchoring follow-up
+
+Publication and simulation reads now use an open, verified directory descriptor.
+Staging, linking, replacement, cleanup and synchronization remain relative to
+that descriptor, and pathname identity is checked before publication and after
+synchronization. Open-file metadata, including private-copy permissions, is
+checked on the actual descriptor. A directory replacement can cause a refused
+operation; a late error may still require inspection of the original directory.
+This mitigates pathname substitution but is not a security boundary against a
+malicious process with the same UID. A process killed before rename may leave
+an inert private stage file. Never run this tool against device paths.

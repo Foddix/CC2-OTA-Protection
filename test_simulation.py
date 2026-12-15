@@ -181,6 +181,71 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(sim.simulate(self.lab, 'status'), 'modified')
         self.assertEqual(sim.simulate(self.lab, 'rollback'), 'baseline')
 
+    def test_destination_directory_replaced_during_stage(self):
+        original_dir = self.root / 'publish'
+        original_dir.mkdir(mode=0o700)
+        moved_dir = self.root / 'moved'
+        real_fsync = os.fsync
+        moved = False
+
+        def swap(fd):
+            nonlocal moved
+            real_fsync(fd)
+            if not moved:
+                moved = True
+                original_dir.rename(moved_dir)
+                original_dir.mkdir(mode=0o700)
+
+        with mock.patch.object(os, 'fsync', side_effect=swap):
+            with self.assertRaises(ValueError):
+                pm.write_new(original_dir / 'output', self.original)
+        self.assertEqual(list(original_dir.iterdir()), [])
+        self.assertEqual(list(moved_dir.iterdir()), [])
+
+    def test_simulation_directory_replaced_during_activation(self):
+        moved_dir = self.root / 'moved-simulation'
+        real_fsync = os.fsync
+        moved = False
+
+        def swap(fd):
+            nonlocal moved
+            real_fsync(fd)
+            if not moved:
+                moved = True
+                self.lab.rename(moved_dir)
+                self.lab.mkdir(mode=0o700)
+                self.active.write_bytes(b'other directory')
+
+        with mock.patch.object(os, 'fsync', side_effect=swap):
+            with self.assertRaises(ValueError):
+                self.activate()
+        self.assertEqual(self.active.read_bytes(), b'other directory')
+        self.assertEqual((moved_dir / 'active.copy').read_bytes(), self.original)
+        self.assertFalse(list(moved_dir.glob('.cc2-*')))
+
+    def test_private_copy_permissions_checked_on_open_descriptor(self):
+        path = self.root / 'private-copy'
+        path.write_bytes(self.original)
+        path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            pm.read_regular(path, private_copy=True)
+        path.chmod(0o600)
+        self.assertEqual(pm.read_regular(path, private_copy=True), self.original)
+
+    def test_process_exit_before_atomic_replace(self):
+        code = (
+            'import os, sys; from pathlib import Path; import patch_manifest as pm; import simulate; '
+            f'pm.INPUT={pm.INPUT!r}; pm.OUTPUT={pm.OUTPUT!r}; pm.SIZE={pm.SIZE}; '
+            'os.replace=lambda *args, **kwargs: os._exit(73); '
+            'simulate.simulate(Path(sys.argv[1]), "activate", manifest=Path(sys.argv[2]), opt_in=True)'
+        )
+        result = subprocess.run([sys.executable, '-B', '-c', code, str(self.lab), str(self.manifest)],
+                                capture_output=True, timeout=10, cwd=Path(__file__).parent)
+        self.assertEqual(result.returncode, 73)
+        self.assertEqual(sim.simulate(self.lab, 'status'), 'baseline')
+        self.assertEqual(self.activate(), 'modified')
+        self.assertEqual(sim.simulate(self.lab, 'rollback'), 'baseline')
+
     def cli(self, module, *args, expected=0, synthetic=True):
         # Only the test process substitutes a fixture. No override in the CLI.
         fixture = (f'pm.INPUT={pm.INPUT!r}; pm.OUTPUT={pm.OUTPUT!r}; pm.SIZE={pm.SIZE}; '
