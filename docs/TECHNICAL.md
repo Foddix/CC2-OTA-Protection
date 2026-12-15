@@ -88,3 +88,15 @@ filesystem overlays and printer reboots remain untested.
 The simulator models bytes and state transitions only. The copies are
 non-executable. It never writes to a device, launches the daemon, models boot
 scripts or claims persistence across firmware replacement.
+
+## Provenance clarification (independent review)
+
+The pinned digest identifies a file, not a complete firmware distribution. The
+linked builder and compatibility profile explicitly refer to `02.01.01.07`.
+The [community notice](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/NOTICE.md)
+identifies V4.4.4 with `02.01.01.13`. Reuse of the exact pinned daemon in that
+package has not been independently established. Do not infer firmware-wide
+compatibility. Existing fingerprint and signature checks must be preserved.
+COSMOS, Matrix, cloud operation, manual updates and security update delivery
+remain unqualified. A supported configurable update policy is preferable to a
+modified vendor binary. No device installation is authorized by this review.

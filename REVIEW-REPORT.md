@@ -118,3 +118,12 @@ authorized equipment, independent recovery, demonstrated signed security
 updates, installer compatibility, verified error handling and an explicit
 per-version opt-in. Redistribution of vendor material or the binary delta remains
 outside the scope of this publication. See the licensing review before reuse.
+
+## Independent follow-up — 2026-12-15
+
+Clarified package versus daemon provenance against the pinned community notice,
+builder and compatibility profile. Added related-project references. This is a
+documentation correction only; no new binary comparison, hardware validation,
+license grant or release is claimed. The exact .07/.13 component relationship,
+maintenance compatibility and security-update path remain open. No vendor
+material was added. Existing release and main remain unchanged in this review.

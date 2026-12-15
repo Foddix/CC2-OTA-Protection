@@ -19,9 +19,11 @@ python3 -B -m unittest -v
 
 ## Verify the local pair
 
-The only recognized baseline is the community Dual Trust daemon associated
-with firmware 4.4.4, derived from base 02.01.01.13. The version label alone is
-insufficient. Both 1,377,048-byte files must match the pinned SHA-256 values
+The only recognized baseline is the pinned community Dual Trust daemon file.
+The inspected builder and compatibility profile identify vendor base 02.01.01.07;
+the community package notice identifies firmware 4.4.4 with base 02.01.01.13.
+The relationship between that exact daemon and the .13 package remains unverified.
+The version label alone is insufficient. Both 1,377,048-byte files must match the pinned SHA-256 values
 in [the profile](docs/TECHNICAL.md). No stock or other version is accepted.
 
 Use an owner-only directory (mode 0700) outside Git, cloud sync, network drives
@@ -63,3 +65,11 @@ the manifest has been lost.
 
 See [review results](REVIEW-REPORT.md), [changes](CHANGELOG.md) and
 [licensing status](LICENSE-REVIEW.md). The public repository contains only the review tools, synthetic tests and documentation. No vendor files or binary delta are distributed.
+
+## Related projects
+
+- [CC2 Community Firmware / CC2 Control](https://github.com/Neme77/centauri-carbon-2-community) — maintenance and compatibility context.
+- [Official Centauri Carbon 2 sources](https://github.com/elegooofficial/CentauriCarbon2) — vendor reference; does not establish rights over every binary.
+- [OpenCentauri firmware tools](https://github.com/OpenCentauri/cc-fw-tools) — related tooling, not a dependency.
+
+These links do not imply endorsement or validated integration.
