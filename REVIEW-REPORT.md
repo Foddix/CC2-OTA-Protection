@@ -135,3 +135,9 @@ checks and open-file validation. Four synthetic regressions cover directory
 replacement during staging and activation, copy permissions, and a real
 subprocess exit immediately before rename. CI must qualify this revision.
 This does not validate real power loss or hardware maintenance compatibility.
+
+The first descriptor-relative CI run (49441105896) exercised 38 tests on each
+supported interpreter. The existing symlink rejection test exposed an API
+regression: `O_NOFOLLOW` raised ELOOP rather than the expected ValueError.
+The follow-up maps only ELOOP to ValueError without following the symlink or
+weakening the existing assertion. Awaiting verification of the follow-up.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the CC2 Dual Trust profile offline. Never execute either copy."""
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -154,7 +155,12 @@ def open_private_directory(path):
 
 def read_regular(path, limit=SIZE, *, dir_fd=None, private_copy=False):
     """Validate the open file itself, not just its pathname."""
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise ValueError('Symbolic links are not supported') from None
+        raise
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
