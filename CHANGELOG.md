@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased · OTA provenance review
+
+- Corrected the scope of the pinned daemon profile. The community `.07`
+  builder and `.13` staging code share a digest. A match does not establish
+  full firmware compatibility.
+- Documented the Universal 07 HU archive and signature checks, their limits,
+  related projects and the remaining maintenance and recovery risks.
+- Repeated the synthetic suite in WSL and Docker. No runtime behavior,
+  accepted file digest or released tag changed.
+
 ## 0.2.0 experimental · 2026-12-15
 
 - Pinned CLI operations to the verified Dual Trust baseline, modified digest,

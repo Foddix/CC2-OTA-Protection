@@ -13,6 +13,7 @@
 !/test_simulation.py
 !/docs/
 !/docs/TECHNICAL.md
+!/docs/OTA-PROVENANCE.md
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml

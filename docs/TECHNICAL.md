@@ -10,9 +10,10 @@
 | Comparison | Two disjoint eight-byte ranges, all 16 bytes different, both in the code section |
 
 The hashes agree with the historical intake. The baseline matches the
-community builder's Dual Trust digest. The stock daemon for vendor base
-02.01.01.13 has a different digest. File equality establishes identity against
-the recorded data. It cannot certify who created a file or how it was obtained.
+community builder's Dual Trust digest, which differs from its stock input
+digest. Both the `.07` builder and the `.13` staging code reference these
+values. The [provenance review](OTA-PROVENANCE.md) separates this source
+evidence from validation of a distributed package or installed firmware.
 
 ## What changed
 
@@ -27,7 +28,7 @@ execute the daemon.
 | OTA server check | The update checker calls the changed request entry. | Retry timing, notifications, stale results and how the caller handles the return value. |
 | OTA installation request | A socket command calls the other changed entry. | Whether every OTA path reaches it and whether the client detects failure. |
 | Manual or local update | A distinct local update entry and its direct socket and removable-media call sites were unchanged. | Shared state, signature verification, UI behavior and complete manual installation. |
-| Matrix and cloud | The byte changes are confined to the two OTA entries. | Side effects on service health, telemetry, retries, remote state and camera operation. |
+| Matrix, COSMOS and cloud services | The byte changes are confined to the two OTA entries. | Side effects on service health, telemetry, retries, remote state and camera operation. |
 
 The observations support a targeted early return. They cannot establish that
 every automatic update is blocked, that a manual update succeeds, or that a
@@ -42,7 +43,7 @@ V4.4.4 Universal) and `61c9563f6f5a9086edd256c57a0c6cf74a65a1cc`.
 
 - The [builder](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/builder/current/core/firmware_builder.py)
   distinguishes stock and Dual Trust. The [compatibility profile](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/cc2-control/installer/compatibility.json)
-  pins the Dual Trust digest.
+  names vendor base `02.01.01.07` and pins the Dual Trust digest.
 - The [installer](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/cc2-control/installer/install-on-printer.sh)
   and [restore script](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/cc2-control/installer/restore-on-printer.sh)
   check the installed daemon. Where the expected hash resolves to that profile,
@@ -65,9 +66,9 @@ testing. A manifest is a versioned JSON object containing the original and
 target digests, byte count, total size and ordered before/after edits. The
 parser rejects duplicate keys, unexpected fields, non-integer offsets, invalid
 hex, overlapping edits, out-of-bounds changes, unchanged bytes and inconsistent
-counts. Both input and result are authenticated against the pinned digests
+counts. Both input and result are checked against the pinned digests
 before publishing a reconstruction. The digest check provides integrity
-relative to this profile, with no claim of vendor signature verification.
+relative to this profile. The CLI does not check firmware package signatures.
 
 Linux file operations assume a trusted local filesystem supporting advisory
 directory locks, hard links, file and directory synchronization and atomic

@@ -19,10 +19,16 @@ python3 -B -m unittest -v
 
 ## Verify the local pair
 
-The only recognized baseline is the community Dual Trust daemon associated
-with firmware 4.4.4, derived from base 02.01.01.13. The version label alone is
-insufficient. Both 1,377,048-byte files must match the pinned SHA-256 values
-in [the profile](docs/TECHNICAL.md). No stock or other version is accepted.
+The CLI recognizes one **daemon file pair**. Both 1,377,048-byte files must
+match the pinned SHA-256 values in [the profile](docs/TECHNICAL.md). The
+baseline matches a Dual Trust digest referenced by the community's `.07`
+builder and separate `.13` staging code. The files alone cannot identify
+a complete firmware package or establish printer compatibility.
+
+The [provenance review](docs/OTA-PROVENANCE.md) explains the different version
+labels, which signatures were checked and why the daemon inside the published
+Universal 07 HU package remains unverified. No firmware version is approved
+for device use.
 
 Use an owner-only directory (mode 0700) outside Git, cloud sync, network drives
 and device mounts. Keep both inputs as ordinary files named `original` and

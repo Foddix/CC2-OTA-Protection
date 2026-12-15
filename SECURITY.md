@@ -11,6 +11,10 @@ information or retry indefinitely. No security-only exception was established.
 The compatibility checks described in [the review](docs/TECHNICAL.md) also
 put maintenance and restoration at risk.
 
+Keep the supported update mechanism in place. The [file and package
+checks](docs/OTA-PROVENANCE.md) cannot qualify an installation, recovery
+procedure, manual update, Matrix, COSMOS or other cloud services.
+
 Before considering deployment, establish a separate advisory channel, a
 person responsible for reviewing vendor and community notices, a tested
 recovery method, and a verified path to prompt signed updates. Require

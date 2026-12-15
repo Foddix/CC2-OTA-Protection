@@ -8,7 +8,54 @@ The experimental tag retains the original review snapshot. Its source ZIP
 matched all 13 reviewed files. No vendor binary, manifest or binary patch is
 included. No installation or hardware test was authorized.
 
-## Provenance and delivery
+## Corrective review · `review/ota-provenance` · 2026-12-16
+
+Based on [`9d04fcab0621f9c4eff482f167220dcbb945e826`](https://github.com/Foddix/CC2-OTA-Protection/commit/9d04fcab0621f9c4eff482f167220dcbb945e826).
+This documentation correction leaves the released tools and accepted file
+hashes unchanged. The earlier wording associated a verified daemon digest
+too closely with a complete firmware distribution.
+
+**The verified profile covers one local daemon pair only.** The community
+notice identifies vendor base `02.01.01.13` for 4.4.4. The general builder
+and CC2 Control profile identify `02.01.01.07`. The separate `.13` staging
+code imports and checks the same stock and Dual Trust hashes. The local
+baseline matches the expected Dual Trust output. This source evidence
+explains the shared digest without identifying the distributed daemon.
+
+In a read-only offline check, the local Universal 07 HU archive matched
+the community guide's SHA-256. All three payload signatures verified
+against the stock public key pinned in the community source. The two
+inner records remained encrypted. Neither the signer’s identity nor the
+daemon inside the archive was independently established. See the
+[provenance evidence](docs/OTA-PROVENANCE.md) for the precise scope.
+
+### Checks repeated for the correction
+
+| Check | Result |
+| --- | --- |
+| `python3 -B -m unittest -v` on WSL Ubuntu, Python 3.12.3 | 34 passed, 0 failed, 0 skipped |
+| Docker command below, offline Python 3.12.16 | 34 passed, 0 failed, 0 skipped |
+| Local `sha256sum` and byte comparison of the two inert files | Both recorded hashes, file sizes and the 16-byte count matched |
+| Local `git show` and `git grep` at both community revisions in the technical review | Verified the two vendor base labels, shared digest and separate staging path |
+| One-off read-only Python check with `hashlib`, `zipfile` and `cryptography` | Matched the archive digest and public key pin. All three payload lengths, hashes and RSA PKCS#1 v1.5 signatures over SHA-256 passed |
+
+The WSL and Docker runs cover the same synthetic tests. The package check
+was separate and used no production service, decryption or daemon execution.
+No binary or manifest went to CI. There is no hardware acceptance, deployment
+approval or clearance for distributing a binary delta.
+
+### Scope for independent review
+
+This branch isolates the provenance change requested by the handoff.
+The parallel [filesystem hardening candidate](https://github.com/Foddix/CC2-OTA-Protection/commit/355690db528eaff0deb76f37d6c7ed1d0ccbdaa2)
+has its own [successful CI run](https://github.com/Foddix/CC2-OTA-Protection/actions/runs/49441273886).
+Its descriptor-relative file operations and four additional tests are
+outside this branch. Review those changes separately before combining
+the branches. Use only a trusted, isolated workspace with synthetic data.
+Repository metadata was updated separately with the supplied script.
+The GitHub readback confirmed 17 Topics and the proposed description.
+
+## Historical delivery
 
 - Created and verified private repository [Foddix/CC2-OTA-Protection](https://github.com/Foddix/CC2-OTA-Protection).
 - Branch `main` has a new root [`0f72f3881cb0b027e7355769329f60a2e79f6ee7`](https://github.com/Foddix/CC2-OTA-Protection/commit/0f72f3881cb0b027e7355769329f60a2e79f6ee7).
@@ -41,8 +88,8 @@ installer, rollback or patch script was identified in the searched project
 directories and relevant local downloads. The simulator is new.
 
 Both recorded SHA-256 digests, equal file sizes, two disjoint edits and
-exactly 16 changed bytes were independently confirmed. The baseline is the
-community Dual Trust daemon. The modified copy returns immediately from
+exactly 16 changed bytes were independently confirmed. The baseline matches
+the community Dual Trust digest. The modified copy returns immediately from
 the two OTA paths. Manual update code was unchanged in the byte comparison.
 Community installation, restoration and upgrade checks can reject the
 modified daemon. See [evidence and limitations](docs/TECHNICAL.md).
@@ -53,7 +100,7 @@ stages private complete files and requires explicit activation consent.
 The simulator protects its verified backup, rejects unknown current states,
 serializes access and restores the baseline without relying on the manifest.
 
-## Tests executed
+## Historical test runs
 
 Results below are separate runs with overlapping coverage. Do not add them.
 
@@ -100,7 +147,7 @@ uses read-only contents access and synthetic tests. The
 [license review](LICENSE-REVIEW.md) found no established right to distribute
 the delta or executables. No project license has been assigned.
 
-A local scan of the thirteen source, test, workflow and documentation files
+A local scan of the thirteen original source, test, workflow and documentation files
 found no matching private paths, IPv4 or MAC addresses, personal email addresses,
 credential assignments, common token prefixes or private-key headers. The
 documented vendor version was excluded from address matching. The workflow
@@ -112,8 +159,8 @@ and files in each Git archive. The original project history was never imported.
 Pattern checks alone cannot prove the absence of sensitive data.
 
 No printer connection, hardware validation, live OTA request, firmware
-installation, manual update, device rollback, boot-persistence, Matrix or
-cloud test was attempted. Before a deployment decision, require separately
+installation, manual update, device rollback, boot-persistence, Matrix,
+COSMOS or cloud test was attempted. Before a deployment decision, require separately
 authorized equipment, independent recovery, demonstrated signed security
 updates, installer compatibility, verified error handling and an explicit
 per-version opt-in. Redistribution of vendor material or the binary delta remains
