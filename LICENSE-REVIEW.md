@@ -1,9 +1,17 @@
 # License review
 
-The Python utility, simulator and tests continue the private intake and
-owner-supplied review candidate. No project license was specified. The
-maintainer must confirm the relevant rights and select terms before any
-public distribution.
+The maintainer authorized publication of the Python utility, simulator,
+synthetic tests, documentation and review history. They continue the work
+prepared with ChatGPT for this project. For the allocation of rights in
+generated output between the account holder and OpenAI, see the
+[European terms of use](https://openai.com/policies/eu-terms-of-use/).
+This authorization covers the project's own materials only.
+
+No open-source license has been assigned to the OTA tools. Public visibility
+does not grant a general right to reuse or redistribute these materials.
+The [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
+and applicable law continue to apply. Contact the maintainer about additional
+permissions.
 
 The community project's [notice](https://github.com/Neme77/centauri-carbon-2-community/blob/61c9563f6f5a9086edd256c57a0c6cf74a65a1cc/NOTICE.md)
 limits its GPL-3.0-only licensing scope and explicitly excludes modified

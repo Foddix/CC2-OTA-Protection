@@ -1,6 +1,6 @@
 # Security policy
 
-This private experiment supports offline review only. There is no supported
+This project supports offline review only. There is no supported
 printer installation, no connection to a printer and no automatic activation.
 
 ## Security updates

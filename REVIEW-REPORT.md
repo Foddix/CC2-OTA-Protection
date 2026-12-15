@@ -1,13 +1,18 @@
-# Private review report · CC2 OTA Protection
+# CC2 OTA Protection review report
 
-Review date 2026-12-15. **Offline validation only. Device deployment and
-public distribution are blocked.**
+2026-12-15 · **Offline validation only. Do not deploy on a printer.**
+
+The maintainer subsequently authorized public access to the existing repository,
+its history and this report. The initial review below took place privately.
+The experimental tag retains the original review snapshot. Its source ZIP
+matched all 13 reviewed files. No vendor binary, manifest or binary patch is
+included. No installation or hardware test was authorized.
 
 ## Provenance and delivery
 
 - Created and verified private repository [Foddix/CC2-OTA-Protection](https://github.com/Foddix/CC2-OTA-Protection).
 - Branch `main` has a new root [`0f72f3881cb0b027e7355769329f60a2e79f6ee7`](https://github.com/Foddix/CC2-OTA-Protection/commit/0f72f3881cb0b027e7355769329f60a2e79f6ee7).
-  The [private experimental release](https://github.com/Foddix/CC2-OTA-Protection/releases/tag/v0.2.0-experimental.1)
+  The [experimental release](https://github.com/Foddix/CC2-OTA-Protection/releases/tag/v0.2.0-experimental.1)
   identifies the report revision. Its tag resolves to the complete release commit.
   Only the reviewed source tree belongs in the release, with no uploaded assets.
 - [GitHub Actions](https://github.com/Foddix/CC2-OTA-Protection/actions/runs/49429434541)
@@ -111,6 +116,5 @@ installation, manual update, device rollback, boot-persistence, Matrix or
 cloud test was attempted. Before a deployment decision, require separately
 authorized equipment, independent recovery, demonstrated signed security
 updates, installer compatibility, verified error handling and an explicit
-per-version opt-in. Before public distribution, require rights clearance,
-a selected license, full privacy review of history and release assets,
-successful CI, independent review and explicit owner authorization.
+per-version opt-in. Redistribution of vendor material or the binary delta remains
+outside the scope of this publication. See the licensing review before reuse.

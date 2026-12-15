@@ -1,6 +1,6 @@
 # CC2 OTA Protection
 
-**Private experiment for Linux and Ubuntu on WSL.** This project verifies a
+**Experimental offline tools for Linux and Ubuntu on WSL.** This project verifies a
 specific pair of locally supplied files and simulates a change on inert copies.
 It has no device installer. Both copies and the generated manifest stay offline.
 
@@ -62,4 +62,4 @@ fresh trial from trusted originals. Rollback uses the verified backup even if
 the manifest has been lost.
 
 See [review results](REVIEW-REPORT.md), [changes](CHANGELOG.md) and
-[licensing status](LICENSE-REVIEW.md). No public distribution is authorized.
+[licensing status](LICENSE-REVIEW.md). The public repository contains only the review tools, synthetic tests and documentation. No vendor files or binary delta are distributed.
